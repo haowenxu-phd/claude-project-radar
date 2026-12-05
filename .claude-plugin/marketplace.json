@@ -1,0 +1,11 @@
+{
+  "name": "claude-project-radar",
+  "owner": { "name": "haowenxu-phd" },
+  "plugins": [
+    {
+      "name": "project-radar",
+      "source": "./",
+      "description": "A pane and a Trello-style board of all your Claude Code projects, color-coded by idle time, with what each needs from you next."
+    }
+  ]
+}

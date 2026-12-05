@@ -1,0 +1,182 @@
+import type { RadarState } from '../types'
+
+export type Lang = 'zh' | 'en'
+
+export type Strings = {
+  paneTitle: string
+  boardTitle: string
+  state: Record<RadarState | 'unknown', string>
+  live: Record<string, string>
+  ago: (unit: 'min' | 'h' | 'd' | 'mo', n: number) => string
+  month: (year: number, month: number) => string
+  createdOn: (date: string) => string
+  sessions: (n: number) => string
+  overview: (c: { total: number; mine: number; next: number; stale: number }) => string
+  ageLegend: string
+  ageSteps: [string, string, string, string, string]
+  expandAll: string
+  collapseAll: string
+  refresh: string
+  board: string
+  list: string
+  langToggle: string
+  analyzeUnknown: (n: number) => string
+  analyze: string
+  analyzing: string
+  markDone: string
+  reopen: string
+  openSession: string
+  moveTo: string
+  manual: string
+  outdated: string
+  noStatus: string
+  noProjects: string
+  emptyColumn: string
+  analyzeFailed: (title: string) => string
+  cmd: {
+    radar: string
+    board: string
+    note: string
+    noteHint: string
+    done: string
+    opened: string
+    boardOpened: string
+    cleared: string
+    noted: (note: string) => string
+    markedDone: string
+    doneSummary: string
+  }
+}
+
+export const STRINGS: Record<Lang, Strings> = {
+  zh: {
+    paneTitle: '项目雷达',
+    boardTitle: '项目雷达 · 看板',
+    state: {
+      action: '需要我行动',
+      failed: '失败/卡住',
+      next_input: '下一阶段需要我的输入',
+      in_progress: '进行中',
+      stage_done: '阶段完成',
+      done: '已完结',
+      unknown: '未分析',
+    },
+    live: {
+      needs_input: '会话在等你回复',
+      failed: '会话出错了',
+      working: '会话正在运行',
+      unread: '会话有新回复未读',
+    },
+    ago: (unit, n) => `${n} ${{ min: '分钟', h: '小时', d: '天', mo: '个月' }[unit]}前`,
+    month: (y, m) => `${y} 年 ${m} 月`,
+    createdOn: date => `建于 ${date}`,
+    sessions: n => `${n} 个会话`,
+    overview: c =>
+      `${c.total} 个项目 · ${c.mine} 个要我处理 · ${c.next} 个等下一阶段输入 · ${c.stale} 个超过一周没动`,
+    ageLegend: '标题颜色＝多久没动：',
+    ageSteps: ['≤1天', '≤3天', '≤7天', '≤14天', '更久'],
+    expandAll: '全部展开',
+    collapseAll: '全部折叠',
+    refresh: '刷新',
+    board: '看板视图',
+    list: '列表视图',
+    langToggle: 'EN',
+    analyzeUnknown: n => `分析 ${n} 个未知项目`,
+    analyze: '分析',
+    analyzing: '分析中…',
+    markDone: '标为已完结',
+    reopen: '重新打开',
+    openSession: '↗ 打开会话',
+    moveTo: '移到…',
+    manual: '（手动）',
+    outdated: ' · 状态可能过时',
+    noStatus: '还没有状态。点「分析」让 Claude 读一下最近的对话。',
+    noProjects: '还没找到任何 Claude Code 项目。',
+    emptyColumn: '（空）',
+    analyzeFailed: t => `没能分析「${t}」`,
+    cmd: {
+      radar: '打开项目雷达面板（列表）',
+      board: '打开项目雷达看板（Trello 式）',
+      note: '手动写下当前项目的下一步，标为「需要我行动」（留空则清除）',
+      noteHint: '<下一步要做的事>',
+      done: '把当前项目标记为已完结',
+      opened: '项目雷达已打开。',
+      boardOpened: '项目雷达看板已打开。',
+      cleared: '已清除当前项目的状态。',
+      noted: n => `已记下：${n}`,
+      markedDone: '当前项目已标记为已完结。',
+      doneSummary: '手动标记为已完结',
+    },
+  },
+  en: {
+    paneTitle: 'Project Radar',
+    boardTitle: 'Project Radar · Board',
+    state: {
+      action: 'Needs my action',
+      failed: 'Failed / stuck',
+      next_input: 'Next stage needs my input',
+      in_progress: 'In progress',
+      stage_done: 'Stage done',
+      done: 'Finished',
+      unknown: 'Not analyzed',
+    },
+    live: {
+      needs_input: 'Session is waiting for you',
+      failed: 'Session failed',
+      working: 'Session is running',
+      unread: 'Session has an unread reply',
+    },
+    ago: (unit, n) => `${n} ${{ min: 'min', h: 'h', d: 'd', mo: 'mo' }[unit]} ago`,
+    month: (y, m) =>
+      `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}`,
+    createdOn: date => `created ${date}`,
+    sessions: n => `${n} session${n === 1 ? '' : 's'}`,
+    overview: c =>
+      `${c.total} projects · ${c.mine} need me · ${c.next} await next-stage input · ${c.stale} idle over a week`,
+    ageLegend: 'Title color = time since last activity: ',
+    ageSteps: ['≤1d', '≤3d', '≤7d', '≤14d', 'older'],
+    expandAll: 'Expand all',
+    collapseAll: 'Collapse all',
+    refresh: 'Refresh',
+    board: 'Board view',
+    list: 'List view',
+    langToggle: '中文',
+    analyzeUnknown: n => `Analyze ${n} unknown project${n === 1 ? '' : 's'}`,
+    analyze: 'Analyze',
+    analyzing: 'Analyzing…',
+    markDone: 'Mark finished',
+    reopen: 'Reopen',
+    openSession: '↗ Open session',
+    moveTo: 'Move to…',
+    manual: ' (manual)',
+    outdated: ' · may be outdated',
+    noStatus: 'No status yet. Press Analyze to have Claude read the latest conversation.',
+    noProjects: 'No Claude Code projects found yet.',
+    emptyColumn: '(empty)',
+    analyzeFailed: t => `Could not analyze "${t}"`,
+    cmd: {
+      radar: 'Open the Project Radar pane (list)',
+      board: 'Open the Project Radar board (Trello style)',
+      note: "Write this project's next step yourself, marked as needing your action (empty clears it)",
+      noteHint: '<what to do next>',
+      done: 'Mark this project as finished',
+      opened: 'Project Radar opened.',
+      boardOpened: 'Project Radar board opened.',
+      cleared: "Cleared this project's status.",
+      noted: n => `Noted: ${n}`,
+      markedDone: 'This project is marked as finished.',
+      doneSummary: 'Marked finished by hand',
+    },
+  },
+}
+
+/** 'zh' / 'en' as set; anything else follows the system locale. */
+export const pickLang = (setting: unknown): Lang => {
+  if (setting === 'zh' || setting === 'en') return setting
+  try {
+    const locale = Intl.DateTimeFormat().resolvedOptions().locale
+    return locale.toLowerCase().startsWith('zh') ? 'zh' : 'en'
+  } catch {
+    return 'en'
+  }
+}
