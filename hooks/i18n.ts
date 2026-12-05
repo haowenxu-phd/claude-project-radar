@@ -6,6 +6,19 @@ export type Strings = {
   paneTitle: string
   boardTitle: string
   state: Record<RadarState | 'unknown', string>
+  short: Record<RadarState | 'unknown', string>
+  emptyCols: string
+  demoChip: string
+  demoOnly: string
+  replyPlaceholder: string
+  send: string
+  continueLabel: string
+  continueMessage: string
+  sent: (title: string, how: string) => string
+  sendFailed: (title: string) => string
+  demoOn: string
+  demoOff: string
+  nextLabel: string
   live: Record<string, string>
   ago: (unit: 'min' | 'h' | 'd' | 'mo', n: number) => string
   month: (year: number, month: number) => string
@@ -40,6 +53,7 @@ export type Strings = {
   cmd: {
     radar: string
     board: string
+    demo: string
     note: string
     noteHint: string
     done: string
@@ -65,6 +79,27 @@ export const STRINGS: Record<Lang, Strings> = {
       done: '已完结',
       unknown: '未分析',
     },
+    short: {
+      action: '要我行动',
+      failed: '失败',
+      next_input: '待我输入',
+      in_progress: '进行中',
+      stage_done: '阶段完成',
+      done: '已完结',
+      unknown: '未分析',
+    },
+    emptyCols: '空列',
+    demoChip: '演示模式 · 输入 /radar-demo 退出',
+    demoOnly: '演示模式下这个按钮不会改动任何东西',
+    replyPlaceholder: '给这个会话回一句话…',
+    send: '发送',
+    continueLabel: '▶ 继续',
+    continueMessage: '继续',
+    sent: (t, how) => `已发给「${t}」（${how}）`,
+    sendFailed: t => `没能发给「${t}」`,
+    demoOn: '已进入演示模式：面板显示虚构的项目，你的真实项目不会显示。再输入 /radar-demo 退出。',
+    demoOff: '已退出演示模式。',
+    nextLabel: '下一步',
     live: {
       needs_input: '会话在等你回复',
       failed: '会话出错了',
@@ -105,6 +140,7 @@ export const STRINGS: Record<Lang, Strings> = {
     cmd: {
       radar: '打开项目雷达面板（列表）',
       board: '打开项目雷达看板（Trello 式）',
+      demo: '切换演示模式（显示虚构项目，方便截图和试用）',
       note: '手动写下当前项目的下一步，标为「需要我行动」（留空则清除）',
       noteHint: '<下一步要做的事>',
       done: '把当前项目标记为已完结',
@@ -128,6 +164,27 @@ export const STRINGS: Record<Lang, Strings> = {
       done: 'Finished',
       unknown: 'Not analyzed',
     },
+    short: {
+      action: 'Needs me',
+      failed: 'Failed',
+      next_input: 'Next input',
+      in_progress: 'In progress',
+      stage_done: 'Stage done',
+      done: 'Finished',
+      unknown: 'Unknown',
+    },
+    emptyCols: 'Empty',
+    demoChip: 'DEMO MODE · type /radar-demo to exit',
+    demoOnly: 'Demo mode: this button changes nothing',
+    replyPlaceholder: 'Reply to this session…',
+    send: 'Send',
+    continueLabel: '▶ Continue',
+    continueMessage: 'continue',
+    sent: (t, how) => `Sent to "${t}" (${how})`,
+    sendFailed: t => `Could not send to "${t}"`,
+    demoOn: 'Demo mode on: the panes show fictional projects and none of yours. Type /radar-demo again to exit.',
+    demoOff: 'Demo mode off.',
+    nextLabel: 'Next',
     live: {
       needs_input: 'Session is waiting for you',
       failed: 'Session failed',
@@ -169,6 +226,7 @@ export const STRINGS: Record<Lang, Strings> = {
     cmd: {
       radar: 'Open the Project Radar pane (list)',
       board: 'Open the Project Radar board (Trello style)',
+      demo: 'Toggle demo mode (fictional projects, for screenshots and trying it out)',
       note: "Write this project's next step yourself, marked as needing your action (empty clears it)",
       noteHint: '<what to do next>',
       done: 'Mark this project as finished',

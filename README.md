@@ -1,73 +1,137 @@
-# Project Radar for Claude Code
+<div align="center">
 
-**English** · [中文](README.zh-CN.md)
+# ◎ Project Radar
 
-Running a dozen Claude Code projects at once? Project Radar puts all of them in a pane beside your chat and
-shows, for each one, **how long it has been idle** and **what it needs from you next**, so nothing quietly
-stalls while waiting on your input.
+### Mission control for everyone running too many Claude Code projects at once
 
-- **Finds every project automatically** from your Claude Code history (`~/.claude/projects`). No setup.
-- **Color by idle time**: green ≤1 day · lime ≤3 · yellow ≤7 · orange ≤14 · red older.
-- **Status glyphs**: ❗ needs my action · ✖ failed / stuck · ➜ next stage needs my input · ◐ in progress ·
-  ✔ stage done · ■ finished.
-- **"Next step" written for you**: after every turn, Claude Haiku reads your last message and Claude's reply and
-  writes one concrete line, such as *"Check lulc_map.html and decide whether to keep tuning the grass/asphalt split"*.
-- **Two views**:
-  - **List**: collapsible, grouped by the month each project was started. ❗ and ✖ come first, and the longest-waiting ones sit at the top.
-  - **Board**: Trello-style columns, one per status, with the same colors. Move a card with *Move to…*.
-- **Jump straight to the session**: *↗ Open session* opens that project's latest chat in the Claude desktop app.
-  The sidebar's live state (waiting for you, running, failed, unread) is shown on each card.
-- **中文 / English**: follows your system language. Change it from the language dropdown in the pane, or in the plugin's settings.
+**See every project. See how long it's been waiting. See exactly what it needs from you.**
 
-## Install
+**English** · [中文](README.zh-CN.md) · [Install guide](INSTALL.md) · [For AI agents](AGENTS.md)
 
-In a terminal session of Claude Code:
+![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+![Languages](https://img.shields.io/badge/UI-English%20%7C%20中文-8b5cf6)
+![Local first](https://img.shields.io/badge/data-stays%20local-22c55e)
+
+</div>
+
+---
+
+You start a project with Claude, it asks you to pick a color theme, and you switch to another project.
+Two weeks later that question is still sitting there. Multiply by fifteen.
+
+**Project Radar fixes that.** It sits in a pane beside your chat, finds every Claude Code project you have
+ever touched, and keeps one line per project: **what it needs from you, and how long it has been waiting.**
+
+```
+◎ Project Radar
+ ❗ Needs me 2   ✖ Failed 1   ➜ Next input 2   ◐ In progress 1   ✔ Stage done 1
+
+ ▾ Dec 2026 · 3   ❗1 ◐1
+   ▸ ❗ Recipe app · 2 d ago ●            ← waiting on you: pick a color theme
+   ▸ ◐ Photo library dedupe · 18 min ago   ← hashing 48k photos, nothing needed
+ ▾ Nov 2026 · 4   ✖1 ➜2
+   ▸ ✖ Drone log parser · 1 d ago         ← out of GPU memory: halve the batch size?
+   ▸ ➜ Grant proposal · 16 d ago          ← red: it has been waiting 16 days
+```
+
+## Why people install it
+
+| | |
+| --- | --- |
+| 🧭 **Zero setup** | Reads your Claude Code history (`~/.claude/projects`). Every project shows up on first launch. |
+| 🎨 **Color = time since last activity** | 🟢 ≤1 day · 🟢 ≤3 · 🟡 ≤7 · 🟠 ≤14 · 🔴 older. Forgotten projects turn red and come to the top. |
+| ❗ **Six statuses, at a glance** | ❗ needs my action · ✖ failed / stuck · ➜ next stage needs my input · ◐ in progress · ✔ stage done · ■ finished |
+| ✍️ **"Next step", written for you** | After every turn, Claude Haiku reads the last exchange and writes one concrete line: *"Check Figure 3 and approve the axis labels."* |
+| ☰ **List view** | Collapsible, grouped by the month each project started. The most urgent and longest-waiting items sit on top. |
+| ▦ **Board view** | Trello-style columns by status, the same colors, *Move to…* on every card. Columns fit your window. |
+| ↗ **Jump to the chat** | One click opens that project's latest session in the Claude desktop app, with its live state (waiting for you, running, failed, unread). |
+| 📱 **Answer from your phone** | With Remote Control, the pane follows you to the Claude mobile app. Type a reply on a card, or tap **▶ Continue**, and it goes straight to that project's session. |
+| 🤖 **Agents can use it too** | Four tools: Claude can answer *"what's waiting on me?"*, record a project's next step when it finishes work, and open the board. |
+| 🌐 **English / 中文** | Follows your system language. Switch from a dropdown at any time. |
+| 🔒 **Local first** | Statuses live on your machine. The only thing sent anywhere is the last exchange of a project, to Claude Haiku, through your own session. |
+
+## Install in 30 seconds
+
+In a Claude Code terminal session:
 
 ```
 /plugin install project-radar --marketplace haowenxu-phd/claude-project-radar
 ```
 
-Answer `y` to add the marketplace, then pick a scope. From a shell:
+Answer `y`, pick a scope, done. The pane opens at the start of every session.
 
-```
-claude plugin install project-radar --marketplace haowenxu-phd/claude-project-radar
-```
-
-In the Claude desktop app: click **+** next to the prompt box → **Plugins** → **Add marketplace** →
+**Claude desktop app:** **+** next to the prompt box → **Plugins** → **Add marketplace** →
 `haowenxu-phd/claude-project-radar` → **Add plugin**.
 
-The pane opens by itself at the start of each session.
+Every other way (shell, team setup, a local copy, updating, uninstalling, troubleshooting) is in the
+**[install guide](INSTALL.md)**.
 
-> Project Radar is a Claude Code *mod* (function hooks with a pane UI), an early-access Claude Code feature.
-> Use a recent Claude Code; older builds do not load mods.
+> Project Radar is a Claude Code *mod*: a plugin of function hooks with its own panes. Mods are an
+> early-access feature, so use a recent Claude Code.
 
-## Use
+## First five minutes
+
+1. **Open it.** The list pane opens by itself. Or type `/radar`, or `/radar-board` for the board.
+2. **Fill in your old projects.** Press **✦ Analyze N unknown projects**. Haiku reads each project's last
+   exchange, three at a time, in the background.
+3. **Work as usual.** After every turn, the current project's card updates by itself.
+4. **Try it without your data.** Type `/radar-demo` to see fictional sample projects (great for screenshots).
+   Type it again to return.
+
+### Commands
 
 | Command | What it does |
 | --- | --- |
-| `/radar` | Open the list pane |
-| `/radar-board` | Open the Trello-style board |
-| `/radar-note <text>` | Write this project's next step yourself (marked ❗); empty clears it |
+| `/radar` | Open the list view |
+| `/radar-board` | Open the board view |
+| `/radar-note <text>` | Write this project's next step yourself (marked ❗). Empty clears it. |
 | `/radar-done` | Mark this project finished |
+| `/radar-demo` | Toggle demo mode: fictional projects in place of yours |
 
-Old projects start without a status. Press **Analyze N unknown projects** once to fill them in.
+### On every card
+
+- **↗ Open session**: opens the project's latest chat in the desktop app.
+- **Reply box** and **▶ Continue**: send a line to that project's session without leaving the pane. This works from the phone too.
+- **✦ Analyze**: re-read the project and rewrite its status.
+- **Move to…**: put the card in another column by hand (marked ✎).
+
+## For AI agents
+
+Claude, or any agent running inside Claude Code, gets four tools once the plugin is installed:
+
+| Tool | Use it to |
+| --- | --- |
+| `radar_status` | List projects with status, idle time and the user's next step (`only_needs_me: true` to filter) |
+| `radar_set_status` | Record a project's status and next step when you finish work that leaves something for the user |
+| `radar_open` | Open the list or board view for the user |
+| `radar_demo` | Toggle demo mode |
+
+Ask Claude *"What's waiting on me across my projects?"* and it will call `radar_status`.
+Full contract, install steps for agents and examples: **[AGENTS.md](AGENTS.md)**.
 
 ## Privacy and cost
 
-- Everything is stored locally in the plugin's own store, shared by your sessions.
-- To write a status, the last exchange of a project (your last message and Claude's last reply) is sent to
-  Claude Haiku through your own Claude Code session. Each analysis costs a fraction of a cent, counted in that session's usage.
-- Nothing is sent anywhere else.
+- Statuses are stored locally in the plugin's own store and shared by your sessions on that machine.
+- To write a status, the last user message and Claude's last reply of that project are sent to **Claude Haiku
+  through your own Claude Code session**. That is a fraction of a cent per analysis, counted in that session's usage.
+- Quick replies go to your own sessions through the desktop app. Nothing is sent to any third party.
+- Demo mode never reads or shows your projects.
 
-## Development
+## Contributing
+
+Issues and pull requests are welcome. Before opening a PR:
 
 ```
 claude plugin validate .
 claude plugin test .
 ```
 
-Run it from a working copy with `claude --plugin-dir <this folder>`.
+The UI is `hooks/register.tsx`, the text is `hooks/i18n.ts` (add a language there), and tests are in
+`hooks/register.test.tsx`.
+
+If Project Radar saves you from one forgotten project, **a ⭐ helps other people find it.**
 
 ## License
 
-MIT
+[MIT](LICENSE)

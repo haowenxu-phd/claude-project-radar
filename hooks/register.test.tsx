@@ -65,15 +65,18 @@ const pane = (requestId: string) =>
 
 type On = Parameters<TestBody>[1]
 
-const seed = (on: On) => {
+const seed = (on: On, extra: Record<string, unknown> = {}) => {
+  const values: Record<string, unknown> = { ...SEED, ...extra }
   on('clock.now', () => ({ value: NOW }))
   on('store.get', () => ({ value: undefined }))
+  on('env.get', () => ({ value: 'C:/home' }) as never)
+  on('fs.list', () => ({ value: [] }) as never)
   on('store.set', () => ({ value: {} }) as never)
   // seed only what the kit's own state store does not hold yet
   on('state.get', async (_, e, next) => {
     const got = (await next(e)) as { value?: { value?: unknown; version: number } }
     if (got?.value?.version) return got as never
-    return { value: { value: SEED[(e as { key: string }).key], version: 0 } } as never
+    return { value: { value: values[(e as { key: string }).key], version: 0 } } as never
   })
 }
 
@@ -96,7 +99,7 @@ test('list: collapsed overview, months, glyphs; a press expands a card with its 
     expect(await ui.find({ type: 'Text', text: '❗' })).toBeTruthy()
 
     await ui.press({ key: 'toggle-C--b' })
-    expect((await ui.find({ type: 'Text', text: /Choose the API provider/ }))?.text).toBe('→ Choose the API provider')
+    expect((await ui.find({ type: 'Text', text: /Choose the API provider/ }))?.text).toBe('Choose the API provider')
     await ui.press({ key: 'toggle-C--b' })
 
     await ui.press({ key: 'toggle-C--a' })
@@ -114,16 +117,11 @@ test('board: one column per state, cards under their state, same colors', async 
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...pane('project-radar-board'), surface })
 
-    const heads = await ui.findAll({ type: 'Text', text: /\(\d+\)$/ })
-    expect(heads.map(h => h.text)).toEqual([
-      '❗ 需要我行动 (1)',
-      '✖ 失败/卡住 (0)',
-      '➜ 下一阶段需要我的输入 (0)',
-      '◐ 进行中 (0)',
-      '✔ 阶段完成 (0)',
-      '? 未分析 (1)',
-      '■ 已完结 (0)',
-    ])
+    // only the non-empty columns are drawn; the rest are named on one line
+    expect(await ui.find({ type: 'Text', text: '❗ 需要我行动' })).toBeTruthy()
+    expect(await ui.find({ type: 'Text', text: '? 未分析' })).toBeTruthy()
+    expect(await ui.find({ type: 'Text', text: '✖ 失败/卡住' })).toBeFalsy()
+    expect((await ui.find({ type: 'Text', text: /^空列: / }))?.text).toBe('空列: ✖ 失败 · ➜ 待我输入 · ◐ 进行中 · ✔ 阶段完成 · ■ 已完结')
     expect((await ui.find({ type: 'Text', text: /Forgotten project/ }))?.props.color).toBe('#ef4444')
     expect((await ui.find({ type: 'Text', text: /Fresh project/ }))?.props.color).toBe('#22c55e')
     expect(await ui.find({ type: 'Text', text: /Choose the API provider/ })).toBeTruthy()
@@ -135,7 +133,7 @@ test('the language dropdown switches the whole pane to English', async ($, on) =
   seed(on)
   const ui = await $.ui.mount({ ...pane('project-radar-board'), surface: 'desktop' })
   await ui.select({ key: 'lang', value: 'en' })
-  expect(await ui.find({ type: 'Text', text: '❗ Needs my action (1)' })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: '❗ Needs my action' })).toBeTruthy()
   expect(await ui.find({ type: 'Text', text: /2 projects · 1 need me/ })).toBeTruthy()
   await ui.unmount()
 })
@@ -149,4 +147,54 @@ test('analyze-all returns at once and works in the background', async ($, on) =>
   expect(await ui.find({ type: 'Button', key: 'view-board' })).toBeTruthy()
   expect(await ui.find({ type: 'Select', key: 'lang' })).toBeTruthy()
   await ui.unmount()
+})
+
+test('board columns fit the pane: narrow panes wrap, nothing wider than the pane', async ($, on) => {
+  seed(on)
+  for (const bodyColumns of [60, 120, 220]) {
+    const p = pane('project-radar-board')
+    const ui = await $.ui.mount({ ...p, props: { ...p.props, bodyColumns }, surface: 'desktop' })
+    const cols = (await ui.findAll({ type: 'Box' })).filter(b => String(b.key ?? '').startsWith('col-'))
+    expect(cols.length).toBe(2)
+    for (const col of cols) expect(Number(col.props.width)).toBeLessThanOrEqual(Math.max(30, bodyColumns))
+    await ui.unmount()
+  }
+})
+
+test('demo mode shows only fictional projects, and says so', async ($, on) => {
+  seed(on, { demo: { shape: 'demo-1', value: true } })
+  const ui = await $.ui.mount({ ...pane('project-radar-board'), surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: /演示模式/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: '菜谱 App' })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /Forgotten project/ })).toBeFalsy()
+  await ui.unmount()
+})
+
+test('a quick reply goes to the project session through the desktop app', async ($, on) => {
+  seed(on)
+  const sent: unknown[] = []
+  on('mcp.call', (_, e) => {
+    sent.push(e)
+    return { value: { content: [{ type: 'text', text: 'ok (delivery: queued; message_id: 1)' }] } } as never
+  })
+  on('ui.toast', () => ({ value: {} }) as never)
+  // the timer that starts background work fires at once here
+  on('clock.after', () => ({ value: {} }) as never)
+  const ui = await $.ui.mount({ ...pane('project-radar'), surface: 'mobile' })
+  await ui.press({ key: 'toggle-C--a' })
+  // the desktop-only open button is left out on the phone
+  expect(await ui.find({ type: 'Button', key: 'open-C--a' })).toBeFalsy()
+  await ui.input({ key: 'reply-C--a', text: 'use the blue theme' })
+  expect(JSON.stringify(sent)).toContain('send_message')
+  expect(JSON.stringify(sent)).toContain('use the blue theme')
+  await ui.unmount()
+})
+
+test('radar_status tells an agent what needs the user', async ($, on) => {
+  seed(on)
+  const r = await $.tool.call({ tool: 'mcp__project-radar__radar_status', only_needs_me: true } as never)
+  const text = JSON.stringify(r)
+  expect(text).toContain('Forgotten project')
+  expect(text).toContain('Choose the API provider')
+  expect(text).not.toContain('Fresh project')
 })

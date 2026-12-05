@@ -1,12 +1,24 @@
 {
   "name": "project-radar",
-  "version": "0.3.1",
-  "description": "Project Radar: a side pane and a Trello-style board of all your Claude Code projects, color-coded by time since last activity, showing what each one needs from you next. 项目雷达：按距上次活动着色，显示每个项目下一步需要你做什么。",
-  "author": { "name": "haowenxu-phd", "url": "https://github.com/haowenxu-phd" },
+  "version": "0.5.0",
+  "description": "Mission control for many Claude Code projects: list and Trello-style board, color-coded by idle time, with each project's next step for you, one-click jump to the session, quick replies from your phone, and tools agents can call. 项目雷达。",
+  "author": {
+    "name": "haowenxu-phd",
+    "url": "https://github.com/haowenxu-phd"
+  },
   "homepage": "https://github.com/haowenxu-phd/claude-project-radar",
   "repository": "https://github.com/haowenxu-phd/claude-project-radar",
   "license": "MIT",
-  "keywords": ["project-management", "dashboard", "kanban", "sessions", "productivity"],
+  "keywords": [
+    "project-management",
+    "dashboard",
+    "kanban",
+    "sessions",
+    "productivity",
+    "remote-control",
+    "agents",
+    "mod"
+  ],
   "types": "./types/index.d.ts",
   "userConfig": {
     "language": {
@@ -14,7 +26,11 @@
       "title": "Language / 界面语言",
       "description": "auto follows the system language; zh = 中文, en = English",
       "default": "auto",
-      "options": ["auto", "zh", "en"]
+      "options": [
+        "auto",
+        "zh",
+        "en"
+      ]
     }
   }
 }

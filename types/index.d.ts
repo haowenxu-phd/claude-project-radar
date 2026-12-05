@@ -25,6 +25,8 @@ export type RadarSession = {
   /** sidebar mark: needs_input, failed, working, unread or idle */
   state?: string
   isRunning?: boolean
+  /** the session this pane is drawn in: no quick reply to itself */
+  isSelf?: boolean
 }
 
 export type RadarProject = {
@@ -51,6 +53,8 @@ declare module 'claude-code' {
       collapsedGroups: Shaped<string[]>
       /** 'zh' | 'en' chosen with the toggle; '' follows the setting */
       lang: Shaped<string>
+      /** demo mode: fictional projects in place of yours, for screenshots and trying it out */
+      demo: Shaped<boolean>
     }
   }
 }

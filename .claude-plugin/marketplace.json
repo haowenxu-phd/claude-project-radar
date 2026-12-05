@@ -1,11 +1,14 @@
 {
   "name": "claude-project-radar",
-  "owner": { "name": "haowenxu-phd" },
+  "owner": {
+    "name": "haowenxu-phd"
+  },
   "plugins": [
     {
       "name": "project-radar",
       "source": "./",
-      "description": "A pane and a Trello-style board of all your Claude Code projects, color-coded by idle time, with what each needs from you next."
+      "description": "Mission control for many Claude Code projects: list and Trello-style board, color-coded by idle time, with each project's next step for you, one-click jump to the session, quick replies from your phone, and tools agents can call. 项目雷达。"
     }
-  ]
+  ],
+  "description": "Project Radar: mission control for everyone running many Claude Code projects."
 }
