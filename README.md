@@ -17,7 +17,7 @@ stalls while waiting on your input.
   - **Board**: Trello-style columns, one per status, with the same colors. Move a card with *Move to…*.
 - **Jump straight to the session**: *↗ Open session* opens that project's latest chat in the Claude desktop app.
   The sidebar's live state (waiting for you, running, failed, unread) is shown on each card.
-- **中文 / English**: follows your system language. Switch with one button, or set it in the plugin's settings.
+- **中文 / English**: follows your system language. Change it from the language dropdown in the pane, or in the plugin's settings.
 
 ## Install
 

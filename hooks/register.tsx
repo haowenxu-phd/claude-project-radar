@@ -406,10 +406,31 @@ const moveTo = async ($: $T, p: RadarProject, column: string, previous?: RadarSt
   })
 }
 
-const switchLang = async ($: $T) => {
-  const next = (await strings($)) === STRINGS.zh ? 'en' : 'zh'
-  await $.store.set(LANG_KEY, next)
-  await update($, lang, () => next)
+/** Language dropdown: 'auto' follows the plugin setting, then the system. */
+const setLang = async ($: $T, value: string) => {
+  const chosen = value === 'zh' || value === 'en' ? value : ''
+  await $.store.set(LANG_KEY, chosen)
+  await update($, lang, () => chosen)
+}
+
+const chosenLang = async ($: $T) =>
+  (await read($, lang)) || ((await $.store.get(LANG_KEY)) as string | undefined) || 'auto'
+
+/**
+ * A press may run for 10 s at most, so long work (model calls, scans) starts on
+ * a timer and the press returns at once; the panes redraw from state as it lands.
+ */
+const inBackground = ($: $T, work: () => Promise<unknown>) => {
+  $.clock.after(0, () => void work().catch(() => {}))
+}
+
+/** Analyzes projects three at a time. */
+const analyzeAll = async ($: $T, items: RadarProject[]) => {
+  const queue = [...items]
+  const worker = async () => {
+    for (let p = queue.shift(); p; p = queue.shift()) await analyzeProject($, p)
+  }
+  await Promise.all([worker(), worker(), worker()])
 }
 
 const openList = async ($: $T) => $.ui.open({ id: PANE, title: (await strings($)).paneTitle })
@@ -567,6 +588,51 @@ export const register: Register = (on, options) => {
     const m = await model($)
     const { L, list, known, busy, now } = m
     const open = await read($, expanded)
+    const view = String(e.requestId) === BOARD ? 'board' : 'list'
+    const langValue = await chosenLang($)
+    const toolbarView = (
+      <Box
+        flexDirection="row"
+        justifyContent="space-between"
+        alignItems="center"
+        flexWrap="wrap"
+        gap={1}
+        borderStyle="round"
+        borderDimColor
+        paddingX={1}
+        marginTop={1}
+      >
+        <Box flexDirection="row" gap={1} alignItems="center">
+          <Text dimColor>{L.view}</Text>
+          <Button key="view-list" variant={view === 'list' ? 'primary' : 'secondary'} label={L.list} onPress={() => openList($)} />
+          <Button key="view-board" variant={view === 'board' ? 'primary' : 'secondary'} label={L.board} onPress={() => openBoard($)} />
+        </Box>
+        <Select
+          key="lang"
+          label={L.langLabel}
+          value={langValue}
+          options={[
+            { value: 'auto', label: `🌐 ${L.langAuto}` },
+            { value: 'zh', label: '中文' },
+            { value: 'en', label: 'English' },
+          ]}
+          onSelect={value => void setLang($, value)}
+        />
+      </Box>
+    )
+    const toolbarActions = [
+      <Button key="refresh" label={L.refresh} onPress={() => inBackground($, () => refresh($))} />,
+      busy.length > 0 ? (
+        <Button key="analyze-all" dimColor label={L.analyzingN(busy.length)} onPress={() => undefined} />
+      ) : m.unknown.length > 0 ? (
+        <Button
+          key="analyze-all"
+          variant="primary"
+          label={L.analyzeUnknown(m.unknown.length)}
+          onPress={() => inBackground($, () => analyzeAll($, m.unknown))}
+        />
+      ) : null,
+    ]
     const shut = await read($, collapsedGroups)
 
     // 按建立月份分组，新的月份在上
@@ -638,7 +704,7 @@ export const register: Register = (on, options) => {
               key={`analyze-${p.key}`}
               label={isBusy ? L.analyzing : L.analyze}
               dimColor={isBusy}
-              onPress={() => (isBusy ? undefined : analyzeProject($, p))}
+              onPress={() => (isBusy ? undefined : inBackground($, () => analyzeProject($, p)))}
             />
             <Button
               key={`done-${p.key}`}
@@ -678,21 +744,11 @@ export const register: Register = (on, options) => {
               <Text color={col}>{L.ageSteps[i]} </Text>
             ))}
           </Text>
-          <Box flexDirection="row" gap={1} flexWrap="wrap">
-            <Button key="board" variant="primary" label={L.board} onPress={() => openBoard($)} />
+          {toolbarView}
+          <Box flexDirection="row" gap={1} flexWrap="wrap" marginTop={1}>
             <Button key="expand-all" label={L.expandAll} onPress={() => update($, expanded, () => list.map(p => p.key))} />
             <Button key="collapse-all" label={L.collapseAll} onPress={() => update($, expanded, () => [])} />
-            <Button key="refresh" label={L.refresh} onPress={() => refresh($)} />
-            <Button key="lang" label={L.langToggle} onPress={() => switchLang($)} />
-            {m.unknown.length > 0 ? (
-              <Button
-                key="analyze-all"
-                label={L.analyzeUnknown(m.unknown.length)}
-                onPress={async () => {
-                  for (const p of m.unknown) await analyzeProject($, p)
-                }}
-              />
-            ) : null}
+            {toolbarActions}
           </Box>
         </Box>
         {list.length === 0 ? <Text dimColor>{L.noProjects}</Text> : null}
@@ -729,6 +785,51 @@ export const register: Register = (on, options) => {
     const m = await model($)
     const { L, list, known, busy, now } = m
     const width = 34
+    const view = String(e.requestId) === BOARD ? 'board' : 'list'
+    const langValue = await chosenLang($)
+    const toolbarView = (
+      <Box
+        flexDirection="row"
+        justifyContent="space-between"
+        alignItems="center"
+        flexWrap="wrap"
+        gap={1}
+        borderStyle="round"
+        borderDimColor
+        paddingX={1}
+        marginTop={1}
+      >
+        <Box flexDirection="row" gap={1} alignItems="center">
+          <Text dimColor>{L.view}</Text>
+          <Button key="view-list" variant={view === 'list' ? 'primary' : 'secondary'} label={L.list} onPress={() => openList($)} />
+          <Button key="view-board" variant={view === 'board' ? 'primary' : 'secondary'} label={L.board} onPress={() => openBoard($)} />
+        </Box>
+        <Select
+          key="lang"
+          label={L.langLabel}
+          value={langValue}
+          options={[
+            { value: 'auto', label: `🌐 ${L.langAuto}` },
+            { value: 'zh', label: '中文' },
+            { value: 'en', label: 'English' },
+          ]}
+          onSelect={value => void setLang($, value)}
+        />
+      </Box>
+    )
+    const toolbarActions = [
+      <Button key="refresh" label={L.refresh} onPress={() => inBackground($, () => refresh($))} />,
+      busy.length > 0 ? (
+        <Button key="analyze-all" dimColor label={L.analyzingN(busy.length)} onPress={() => undefined} />
+      ) : m.unknown.length > 0 ? (
+        <Button
+          key="analyze-all"
+          variant="primary"
+          label={L.analyzeUnknown(m.unknown.length)}
+          onPress={() => inBackground($, () => analyzeAll($, m.unknown))}
+        />
+      ) : null,
+    ]
 
     const boardCard = (p: RadarProject) => {
       const s = known[p.key]
@@ -774,7 +875,7 @@ export const register: Register = (on, options) => {
               key={`banalyze-${p.key}`}
               label={isBusy ? L.analyzing : L.analyze}
               dimColor={isBusy}
-              onPress={() => (isBusy ? undefined : analyzeProject($, p))}
+              onPress={() => (isBusy ? undefined : inBackground($, () => analyzeProject($, p)))}
             />
           </Box>
           <Select
@@ -801,20 +902,9 @@ export const register: Register = (on, options) => {
               <Text color={col}>{L.ageSteps[i]} </Text>
             ))}
           </Text>
-          <Box flexDirection="row" gap={1} flexWrap="wrap">
-            <Button key="list" label={L.list} onPress={() => openList($)} />
-            <Button key="refresh" label={L.refresh} onPress={() => refresh($)} />
-            <Button key="lang" label={L.langToggle} onPress={() => switchLang($)} />
-            {m.unknown.length > 0 ? (
-              <Button
-                key="analyze-all"
-                variant="primary"
-                label={L.analyzeUnknown(m.unknown.length)}
-                onPress={async () => {
-                  for (const p of m.unknown) await analyzeProject($, p)
-                }}
-              />
-            ) : null}
+          {toolbarView}
+          <Box flexDirection="row" gap={1} flexWrap="wrap" marginTop={1}>
+            {toolbarActions}
           </Box>
         </Box>
         <Box flexDirection="row" gap={2} overflowX="scroll" alignItems="flex-start">

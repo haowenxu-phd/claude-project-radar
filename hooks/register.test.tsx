@@ -131,11 +131,22 @@ test('board: one column per state, cards under their state, same colors', async 
   }
 })
 
-test('the language button switches the whole pane to English', async ($, on) => {
+test('the language dropdown switches the whole pane to English', async ($, on) => {
   seed(on)
   const ui = await $.ui.mount({ ...pane('project-radar-board'), surface: 'desktop' })
-  await ui.press({ key: 'lang' })
+  await ui.select({ key: 'lang', value: 'en' })
   expect(await ui.find({ type: 'Text', text: '❗ Needs my action (1)' })).toBeTruthy()
   expect(await ui.find({ type: 'Text', text: /2 projects · 1 need me/ })).toBeTruthy()
+  await ui.unmount()
+})
+
+test('analyze-all returns at once and works in the background', async ($, on) => {
+  seed(on)
+  const ui = await $.ui.mount({ ...pane('project-radar'), surface: 'desktop' })
+  const started = Date.now()
+  await ui.press({ key: 'analyze-all' })
+  expect(Date.now() - started).toBeLessThan(2000)
+  expect(await ui.find({ type: 'Button', key: 'view-board' })).toBeTruthy()
+  expect(await ui.find({ type: 'Select', key: 'lang' })).toBeTruthy()
   await ui.unmount()
 })

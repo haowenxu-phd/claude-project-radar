@@ -19,7 +19,11 @@ export type Strings = {
   refresh: string
   board: string
   list: string
-  langToggle: string
+  langLabel: string
+  langAuto: string
+  analyzingN: (n: number) => string
+  view: string
+  actions: string
   analyzeUnknown: (n: number) => string
   analyze: string
   analyzing: string
@@ -80,7 +84,11 @@ export const STRINGS: Record<Lang, Strings> = {
     refresh: '刷新',
     board: '看板视图',
     list: '列表视图',
-    langToggle: 'EN',
+    langLabel: '语言',
+    langAuto: '跟随系统',
+    analyzingN: n => `分析中…（剩 ${n} 个）`,
+    view: '视图',
+    actions: '操作',
     analyzeUnknown: n => `分析 ${n} 个未知项目`,
     analyze: '分析',
     analyzing: '分析中…',
@@ -140,7 +148,11 @@ export const STRINGS: Record<Lang, Strings> = {
     refresh: 'Refresh',
     board: 'Board view',
     list: 'List view',
-    langToggle: '中文',
+    langLabel: 'Language',
+    langAuto: 'System',
+    analyzingN: n => `Analyzing… (${n} left)`,
+    view: 'View',
+    actions: 'Actions',
     analyzeUnknown: n => `Analyze ${n} unknown project${n === 1 ? '' : 's'}`,
     analyze: 'Analyze',
     analyzing: 'Analyzing…',

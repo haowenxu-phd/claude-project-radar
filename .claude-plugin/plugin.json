@@ -1,6 +1,6 @@
 {
   "name": "project-radar",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Project Radar: a side pane and a Trello-style board of all your Claude Code projects, color-coded by time since last activity, showing what each one needs from you next. 项目雷达：按距上次活动着色，显示每个项目下一步需要你做什么。",
   "author": { "name": "haowenxu-phd", "url": "https://github.com/haowenxu-phd" },
   "homepage": "https://github.com/haowenxu-phd/claude-project-radar",
