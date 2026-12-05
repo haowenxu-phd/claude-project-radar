@@ -824,7 +824,7 @@ const findProject = async ($: $T, query: string | undefined) => {
   )
 }
 
-const asText = (text: string) => ({ result: { text }, content: [{ type: 'text' as const, text }] })
+const asText = (text: string) => ({ result: text, content: [{ type: 'text' as const, text }] })
 
 // ---------------------------------------------------------------- the module
 

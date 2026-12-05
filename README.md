@@ -35,6 +35,11 @@ ever touched, and keeps one line per project: **what it needs from you, and how 
    ▸ ➜ Grant proposal · 16 d ago          ← red: it has been waiting 16 days
 ```
 
+<p align="center">
+  <img src="docs/screenshots/board-pane.png" width="420" alt="Project Radar board pane beside the chat, in demo mode: color-coded cards with status chips, next step, reply box, Open session and Continue buttons">
+  <br><sub>The board pane docked beside the chat (demo mode, fictional projects; UI shown in 中文, English is one dropdown away).</sub>
+</p>
+
 ## Why people install it
 
 | | |

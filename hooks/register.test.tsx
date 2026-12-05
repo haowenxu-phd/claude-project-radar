@@ -193,6 +193,8 @@ test('a quick reply goes to the project session through the desktop app', async 
 test('radar_status tells an agent what needs the user', async ($, on) => {
   seed(on)
   const r = await $.tool.call({ tool: 'mcp__project-radar__radar_status', only_needs_me: true } as never)
+  // a tool's result is text, as the engine requires
+  expect(typeof (r as { result?: unknown }).result).toBe('string')
   const text = JSON.stringify(r)
   expect(text).toContain('Forgotten project')
   expect(text).toContain('Choose the API provider')
