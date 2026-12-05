@@ -36,8 +36,8 @@ ever touched, and keeps one line per project: **what it needs from you, and how 
 ```
 
 <p align="center">
-  <img src="docs/screenshots/board-pane.png" width="420" alt="Project Radar board pane beside the chat, in demo mode: color-coded cards with status chips, next step, reply box, Open session and Continue buttons">
-  <br><sub>The board pane docked beside the chat (demo mode, fictional projects; UI shown in 中文, English is one dropdown away).</sub>
+  <img src="docs/screenshots/board-pane-en-zh.png" width="820" alt="Project Radar board pane in demo mode, English (left) and Chinese (right): color-coded cards with status chips, next step, reply box, Open session and Continue buttons">
+  <br><sub>The board pane docked beside the chat, in English and 中文 (demo mode, fictional projects). Switch language from the dropdown.</sub>
 </p>
 
 ## Why people install it

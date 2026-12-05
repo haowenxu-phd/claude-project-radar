@@ -80,10 +80,11 @@ every turn, so call it only when you know better than the automatic summary, or 
 ### `radar_open`
 
 ```json
-{ "view": "board" }
+{ "view": "board", "language": "en" }
 ```
 
-Opens the list (`"list"`, default) or board (`"board"`) pane for the user.
+Opens the list (`"list"`, default) or board (`"board"`) pane for the user. `language` (optional: `"auto"`, `"zh"`, `"en"`)
+switches the UI language, the same as the pane's dropdown.
 
 ### `radar_demo`
 

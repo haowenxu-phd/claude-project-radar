@@ -886,11 +886,15 @@ export const register: Register = (on, options) => {
     await $.tool.register({
       name: 'radar_open',
       title: 'Open Project Radar',
-      description: 'Open the Project Radar pane for the user: view "list" (grouped, collapsible) or "board" (Trello-style columns by status).',
+      description:
+        'Open the Project Radar pane for the user: view "list" (grouped, collapsible) or "board" (Trello-style columns by status). Optional language switches the UI: "zh", "en" or "auto" (system language).',
       searchHint: 'open project radar board list pane',
       inputSchema: {
         type: 'object',
-        properties: { view: { type: 'string', enum: ['list', 'board'] } },
+        properties: {
+          view: { type: 'string', enum: ['list', 'board'] },
+          language: { type: 'string', enum: ['auto', 'zh', 'en'] },
+        },
         additionalProperties: false,
       },
     })
@@ -958,7 +962,8 @@ export const register: Register = (on, options) => {
   })
 
   on('tool.run', { tool: 'mcp__project-radar__radar_open' }, async ($, e) => {
-    const input = e as unknown as { view?: string }
+    const input = e as unknown as { view?: string; language?: string }
+    if (input.language) await setLang($, input.language)
     await refresh($)
     if (input.view === 'board') await openBoard($)
     else await openList($)

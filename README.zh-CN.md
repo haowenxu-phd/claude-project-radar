@@ -36,8 +36,8 @@
 ```
 
 <p align="center">
-  <img src="docs/screenshots/board-pane.png" width="420" alt="项目雷达看板面板（演示模式）：按颜色标记的卡片、状态标签、下一步、回复框、打开会话和继续按钮">
-  <br><sub>停靠在对话旁边的看板面板（演示模式，项目都是虚构的）。</sub>
+  <img src="docs/screenshots/board-pane-en-zh.png" width="820" alt="项目雷达看板面板（演示模式），左英文右中文：按颜色标记的卡片、状态标签、下一步、回复框、打开会话和继续按钮">
+  <br><sub>停靠在对话旁边的看板面板，左边英文、右边中文（演示模式，项目都是虚构的）。语言在下拉框里切换。</sub>
 </p>
 
 ## 大家为什么装它

@@ -1,6 +1,6 @@
 {
   "name": "project-radar",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Mission control for many Claude Code projects: list and Trello-style board, color-coded by idle time, with each project's next step for you, one-click jump to the session, quick replies from your phone, and tools agents can call. 项目雷达。",
   "author": {
     "name": "haowenxu-phd",
